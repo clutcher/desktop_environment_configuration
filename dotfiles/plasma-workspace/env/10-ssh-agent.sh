@@ -1,7 +1,5 @@
 #!/bin/bash
 
-# Plasma sources this on session start, so agent is available to every application
-
 export SSH_ASKPASS=/usr/bin/ksshaskpass
 export SSH_ASKPASS_REQUIRE=prefer
 

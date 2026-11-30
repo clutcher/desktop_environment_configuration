@@ -1,4 +1,3 @@
-// Kwin centers on screen displays and has no setting for it, so the popup is moved after placement
 
 const MARGIN = 8;
 
@@ -22,7 +21,6 @@ function keepOsdInTopRight(window) {
 
     moveToTopRight(window);
 
-    // The popup is resized after it is shown, once its contents are laid out
     window.frameGeometryChanged.connect(() => moveToTopRight(window));
 }
 

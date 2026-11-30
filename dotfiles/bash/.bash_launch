@@ -52,15 +52,8 @@ function __autocompletion() {
     return 0
 }
 
-
-# Main
-
 complete -F __autocompletion launch
 export -f launch
-
-# Util methods
-
-## Fix
 
 function __fix_automation_containers() {
     docker stop $(docker ps -aq)
@@ -79,7 +72,6 @@ function __fix_monitors() {
         offset=$((offset + $(__preferred_width "$output")))
     done
 
-    # Middle monitor is the primary one
     local outputs=($(__connected_outputs))
     commands+=("output.${outputs[$((${#outputs[@]} / 2))]}.primary")
 
@@ -87,7 +79,6 @@ function __fix_monitors() {
 }
 
 function __connected_outputs() {
-    # Ordered as they stand on the desk, so the arrangement is kept and the middle one is really middle
     kscreen-doctor -j | jq -r '[.outputs[] | select(.connected)] | sort_by(.pos.x) | .[].name'
 }
 
@@ -100,19 +91,14 @@ function __preferred_width() {
         | $output.modes[] | select(.id == $output.preferredModes[0]) | .size.width'
 }
 
-## Docker
-
 function __missing_docker_container() {
     local container_name=$1
     if [ ! "$(docker ps -a -q -f name="$container_name")" ]; then
         if [ "$(docker ps -aq -f status=exited -f name="$container_name")" ]; then
-            # cleanup
             docker rm "$container_name"
         fi
-        # 0 is exist code, so it means true inside if
         return 0
     fi
-    # 1 is exist code, so it means false inside if
     return 1
 
 }
