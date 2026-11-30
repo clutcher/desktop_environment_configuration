@@ -268,7 +268,9 @@ windows and kept a stale layout. 0.9.10 resolves each output through
 
 Floating rules go in `floatConfig`, one rule per line as `classes[:title]:params`; a bare class
 list floats. `floatingClass` and `floatingTitle` are still declared in `main.xml` but the script
-no longer reads them, so writing them fails with no error. On a version bump, diff the
+no longer reads them, so writing them fails with no error. `shortcutConf` maps the move down and
+move up actions to `SwapDown` and `SwapUp`, so a moved window swaps with its geometric neighbour
+instead of rotating through the stack order as `awful.client.swap.byidx` did. On a version bump, diff the
 `<entry name=...>` keys of `contents/config/main.xml` and the `Krohnkite*` action names in
 `contents/ui/shortcuts.qml` against what the scripts write and clear.
 

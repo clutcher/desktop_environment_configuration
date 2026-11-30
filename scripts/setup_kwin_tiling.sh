@@ -73,6 +73,9 @@ kwriteconfig6 --file kwinrc --group Script-krohnkite --key layoutPerDesktop true
 
 kwriteconfig6 --file kwinrc --group Script-krohnkite --key newWindowPosition 0
 
+kwriteconfig6 --file kwinrc --group Script-krohnkite --key shortcutConf \
+    $'MoveDownSC:ma=SwapDown\nMoveUpSC:ma=SwapUp'
+
 kwriteconfig6 --file kwinrc --group Script-krohnkite --key floatConfig \
     "DTA,copyq,pinentry,Arandr,Blueman-manager,Gpick,Kruler,MessageWin,Sxiv,Tor Browser,Wpa_gui,veromix,xtightvncviewer"
 kwriteconfig6 --file kwinrc --group Script-krohnkite --key ignoreTitle "Event Tester"
