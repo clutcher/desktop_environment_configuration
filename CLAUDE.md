@@ -142,6 +142,12 @@ is not an option: the same check is what adds the hamburger menu to the toolbar,
 menubar off Dolphin would be left with no menu. Dolphin moves the file into the folder's
 `user.kde.fm.viewproperties#1` xattr the first time it saves a view there.
 
+The session language is `en_US.UTF-8`, while `plasma-localerc` sets time, paper, measurement and currency to `en_IE.UTF-8`: English with the 24 hour clock, day first dates, A4, metric units and the euro used in Spain, keeping the dot as decimal mark. The list of generated locales is set in debconf, not by editing `/etc/locale.gen`, because the `locales` postinst rebuilds that file from debconf on every upgrade. The stage deletes `/etc/locale.gen` before `dpkg-reconfigure locales`, because the package's config script otherwise reads the list back from the old file and overwrites the debconf answer. A format locale that is not generated makes every new terminal warn that the locale cannot be set.
+
+Konsole saves the menubar state per window in `konsolerc`, which wins over the profile default, so `[MainWindow] MenuBar=Disabled` is written there too. KRunner switches off every installed runner before enabling the chosen ones, so a runner nobody listed does not stay on by default; a runner's plugin id is the file name of a binary runner and the `X-KDE-PluginInfo-Name` of a DBus one.
+
+`configs/bin/dismiss-notifications` (`Meta+D`) closes notifications without a timeout, as Chrome sends them, which otherwise stay until closed by hand. Nothing lists the open popups, and the server numbers notifications in sequence, so the tool sends a probe notification to learn the newest id and closes every id from there down to 1. `plasmanotifyrc` keeps that probe off the screen and out of the history.
+
 The four Plasma stages, in order:
 
 | Script | Responsibility |
@@ -229,8 +235,9 @@ every Krohnkite default and the colliding Plasma ones first**. A binding whose p
 not cleared silently loses: the other component keeps the key. Owners found so far are
 `[plasmashell]` task manager entries (`Meta+1..9`), `[kwin]` Overview / Quick Tile Left+Right /
 Edit Tiles / Walk Through Windows of Current Application / Show Desktop (`Meta+D`),
-`[org_kde_powerdevil] powerProfile` (`Meta+B`), and Spectacle's `RecordRegion` (`Meta+R`) and
-`_launch` (`Print`).
+`[org_kde_powerdevil] powerProfile` (`Meta+B`), Spectacle's `RecordRegion` (`Meta+R`) and
+`_launch` (`Print`), and the system monitor's `_launch` (`Meta+Esc`, spelled `Esc` rather than
+`Escape`).
 
 Two of those owners never appear in `kglobalshortcutsrc` until their component has run, so
 grepping the file is not enough — audit against the `X-KDE-Shortcuts` lines in
@@ -328,6 +335,8 @@ afterwards. Finally it applies the wallpaper with `plasma-apply-wallpaperimage`,
 is back with the new containment. The desktop ids come from a second `evaluateScript` call, which
 concatenates the output of every `print`, so they arrive as one space-separated line.
 
+`panel-layout.js` has its own workarounds for what the scripting API cannot set. Panel opacity is read only there, so the `panelOpacity` config key is written instead, where 2 is opaque. All sensors share one system monitor widget, so the panel pays its padding once. An empty sensor label falls back to the long sensor name, so the label is a non breaking space and only the value shows. The sensor colour indicator has no switch to hide it, so it is painted in the panel background colour.
+
 ## Conventions
 
 - Commit messages: `<type>(<scope>): <lowercase summary>`, e.g. `feat(configuration): ...`,
@@ -342,7 +351,8 @@ concatenates the output of every `print`, so they arrive as one space-separated 
   The system tracks sid, but a vendor repo pins to **the newest suite that vendor actually
   publishes**: sid where it exists (insync), otherwise the current Debian stable — `trixie` for
   docker, `debian/13` for microsoft. Check `<repo>/dists/` before assuming a suite is there;
-  these two need bumping by hand when Debian releases.
+  these two need bumping by hand when Debian releases. The microsoft `debian/13` suite is signed
+  by `microsoft-2025.asc`; the older `microsoft.asc` fails verification.
 - Check the vendor package's maintainer scripts before writing its repo, because some vendors
   manage their own source. Chrome rewrites `google-chrome.sources` with its own key path on every
   update, so `install_chrome.sh` installs the direct `.deb` and lets the package own the repo.
@@ -351,10 +361,8 @@ concatenates the output of every `print`, so they arrive as one space-separated 
 - One repo serving several products gets its own `setup_<vendor>_repository.sh` stage, sourced
   in `install.sh` before every product that needs it: `setup_microsoft_repository.sh` serves
   VS Code and .NET.
-- Comment style differs from the usual no-comments rule: scripts use short comments to say what
-  an opaque `apt`/`kwriteconfig6`/`sed` line is for, and to preserve deliberately disabled
-  alternatives. **One line each** — say why, not what. When a block needs two explanations, put
-  each one next to the statement it explains instead of stacking a paragraph above them all.
+- Scripts, dotfiles and the deployed JavaScript and config files carry **no comments**. A reason the code cannot show goes into this file, next to the subsystem it concerns. A deliberately disabled alternative stays as commented-out code with no label, like the opt-in stages of `install.sh`.
+- Products with no apt repository come from their own latest release: IntelliJ IDEA as a direct download, because the toolbox CLI needs an exact build number, and JetBrains Toolbox then manages the other IDEs and picks up the direct install from its desktop entry. Zed comes from its official installer, which unpacks into `~/.local/zed.app` and writes a desktop entry with absolute paths, so no symlink or icon fixup is needed.
 - Private shell helpers are prefixed `__` and unset at the end of sourced scripts.
 - `.idea/` is gitignored.
 
@@ -362,3 +370,5 @@ concatenates the output of every `print`, so they arrive as one space-separated 
 
 `dotfiles/bash/` and several scripts contain hardcoded paths, a personal email, and local
 credentials for throwaway dev containers. Match the existing style rather than generalising them.
+
+SapMachine 17 and `dotfiles/bash/.bash_cd_override`, which sources `setantenv.sh` on entering a project, serve SAP Commerce (Hybris) work; the JetBrains Runtime serves the JetBrains IDEs, and the Atlassian CLI serves Jira and Bitbucket. `configs/udev/00-usb-keyboards.rules` lets via.app in the browser reach USB keyboards to change their layouts.
