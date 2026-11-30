@@ -27,14 +27,6 @@ function launch() {
                         docker start $container_name
                     fi
                     ;;
-                iba)
-                    local container_name=mssql-iba
-                    if __missing_docker_container $container_name; then
-                        __docker_run_iba
-                    else
-                        docker start $container_name
-                    fi
-                    ;;
             esac
             ;;
     esac
@@ -52,7 +44,7 @@ function __autocompletion() {
             words="monitors automation"
             ;;
         docker)
-            words="abb iba"
+            words="abb"
             ;;
     esac
 
@@ -127,8 +119,4 @@ function __missing_docker_container() {
 
 function __docker_run_abb() {
     docker run --ulimit nofile=262144:262144 --name mysql-abb -d -p 3306:3306 -v /home/clutcher/db/mysql8:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=ge -e MYSQL_USER=hybris -e MYSQL_PASSWORD=hybris mysql/mysql-server:8.0
-}
-
-function __docker_run_iba() {
-    docker run --name mssql-iba -d -e 'ACCEPT_EULA=Y' -e 'MSSQL_SA_PASSWORD=Hybris1!' -p 1433:1433 -v /home/clutcher/db/mssql17/data:/var/opt/mssql/data -v /home/clutcher/db/mssql17/log:/var/opt/mssql/log -v /home/clutcher/db/mssql17/secrets:/var/opt/mssql/secrets mcr.microsoft.com/mssql/server:2017-latest
 }
